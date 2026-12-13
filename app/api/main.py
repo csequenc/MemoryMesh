@@ -12,10 +12,6 @@ from datetime import datetime
 import logging
 from groq import APIError
 from app.database.demo_seed import seed_demo_data
-from app.database.demo_connection import (
-    get_demo_db as get_db,
-    create_demo_tables,
-)
 from app.database.memory_repository import (
     list_memories,
     get_all_candidate_memories,
@@ -28,6 +24,30 @@ from app.models.memory import MemoryStatus
 from app.retrieval.semantic_search import retrieve_for_query
 from app.query.answer import generate_answer
 from app.ingestion.memory_pipeline import process_user_input
+
+DATABASE_MODE = os.getenv("MEMORYMESH_MODE", "demo").strip().lower()
+
+if DATABASE_MODE == "personal":
+    from app.database.connection import SessionLocal, create_tables
+
+    def get_db():
+        db = SessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+elif DATABASE_MODE == "demo":
+    from app.database.demo_seed import seed_demo_data
+    from app.database.demo_connection import (
+        get_demo_db as get_db,
+        create_demo_tables,
+    )
+
+else:
+    raise RuntimeError(
+        "MEMORYMESH_MODE must be either 'personal' or 'demo'"
+    )
 
 
 logger = logging.getLogger(__name__)
@@ -56,10 +76,14 @@ app = FastAPI(
 
 
 @app.on_event("startup")
-def initialize_demo_database():
-    create_demo_tables()
-    seeded_count = seed_demo_data()
-    print(f"Demo database initialized. Seeded {seeded_count} memories.")
+def initialize_database():
+    if DATABASE_MODE == "personal":
+        create_tables()
+        print("Personal database initialized.")
+    else:
+        create_demo_tables()
+        seeded_count = seed_demo_data()
+        print(f"Demo database initialized. Seeded {seeded_count} memories.")
 
 
 frontend_origin = os.getenv("FRONTEND_ORIGIN", "").strip().rstrip("/")
