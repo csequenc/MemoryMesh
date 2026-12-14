@@ -10,10 +10,19 @@ MemoryMesh turns natural language into structured facts, then decides whether ea
 
 ```sh
 python -m pip install "pydantic>=2,<3"
-python -m unittest test_graph_contract
+python -m unittest test_graph_contract test_resolution_policy
 ```
 
 [The example](test_graph_contract.py) gives Ada Lee two addresses. The Delhi record is already superseded and the Pune record is active. The graph joins both spellings of Ada's name into a single node while keeping each edge's status and source. This checks graph rendering independently of the database, embeddings and model-based resolution.
+
+### Resolution policy
+
+[Policy tests](test_resolution_policy.py) exercise all 25 ordered pairs of relationship labels using synthetic comparisons. These test deterministic decisions separately from model accuracy.
+
+- Blank or repeated target IDs invalidate the plan before any update.
+- A duplicate suppresses insertion and all accompanying changes.
+- Otherwise, a conflict marks both the candidate and the conflicting record unresolved. A superseded record keeps its history.
+- Coexisting and unrelated records keep their current status.
 
 ## The problem
 

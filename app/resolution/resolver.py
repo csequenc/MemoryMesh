@@ -11,10 +11,14 @@ def resolve_comparisons(
     result: ComparisonResult
 ) -> ResolutionPlan:
 
-    relationships = [
-        comparison.relationship
-        for comparison in result.comparisons
-    ]
+    """Plan one atomic transition per existing memory, without writing to storage."""
+    seen = set()
+    relationships = set()
+    for comparison in result.comparisons:
+        if not comparison.memory_id.strip() or comparison.memory_id in seen:
+            raise ValueError("Resolution requires distinct nonempty memory IDs")
+        seen.add(comparison.memory_id)
+        relationships.add(comparison.relationship)
 
     if MemoryRelationship.DUPLICATE in relationships:
         return ResolutionPlan(should_insert=False)
