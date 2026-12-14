@@ -11,31 +11,15 @@ def build_graph_data(memories: list[Memory]) -> dict:
     nodes = {}
     edges = []
 
+    def entity(label: str) -> str:
+        key = f"entity:{normalize_label(label)}"
+        if key not in nodes:
+            nodes[key] = {"data": {"id": key, "label": " ".join(label.split()), "type": "entity"}}
+        return key
+
     for memory in memories:
-        subject_id = f"entity:{normalize_label(memory.subject)}"
-        object_id = f"entity:{normalize_label(memory.object_value)}"
-
-        # Create subject node if it doesn't already exist.
-        if subject_id not in nodes:
-            nodes[subject_id] = {
-                "data": {
-                    "id": subject_id,
-                    "label": memory.subject,
-                    "type": "entity"
-                }
-            }
-
-        # Create object node if it doesn't already exist.
-        if object_id not in nodes:
-            nodes[object_id] = {
-                "data": {
-                    "id": object_id,
-                    "label": memory.object_value,
-                    "type": "entity"
-                }
-            }
-
-        # Every memory becomes a separate edge.
+        subject_id = entity(memory.subject)
+        object_id = entity(memory.object_value)
         edges.append({
             "data": {
                 "id": f"memory:{memory.memory_id}",

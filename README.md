@@ -6,6 +6,15 @@ MemoryMesh turns natural language into structured facts, then decides whether ea
 
 [Live demo](https://memorymesh-hloe.onrender.com/) · [API docs](https://memorymesh-api-kolz.onrender.com/docs) · [Release v1.0.0](https://github.com/csequenc/MemoryMesh/releases/tag/v1.0.0)
 
+## Try the graph offline
+
+```sh
+python -m pip install "pydantic>=2,<3"
+python -m unittest test_graph_contract
+```
+
+[The example](test_graph_contract.py) gives Ada Lee two addresses. The Delhi record is already superseded and the Pune record is active. The graph joins both spellings of Ada's name into a single node while keeping each edge's status and source. This checks graph rendering independently of the database, embeddings and model-based resolution.
+
 ## The problem
 
 Most LLM "memory" features append text and retrieve it by similarity.
